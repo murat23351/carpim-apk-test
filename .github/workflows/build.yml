@@ -17,11 +17,17 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends \
-            git zip unzip openjdk-17-jdk python3-pip python3-setuptools python3-wheel \
+            git zip unzip python3-pip python3-setuptools python3-wheel \
             autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake \
             libffi-dev libssl-dev libltdl-dev clang lld
 
@@ -31,7 +37,9 @@ jobs:
           pip install buildozer cython==0.29.36 virtualenv
 
       - name: Build APK
-        run: buildozer android debug
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+        run: yes | buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
